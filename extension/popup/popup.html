@@ -1,0 +1,98 @@
+<!-- extension/popup/popup.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>NeuralGuard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080d14; --s1: #0d1520; --border: rgba(56,130,255,0.2);
+    --accent: #3882ff; --teal: #00c896; --red: #ff3d6b;
+    --text: #dce8ff; --muted: #7a90b8;
+  }
+  body { width: 340px; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .header {
+    background: var(--s1); border-bottom: 1px solid var(--border);
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .brand span { color: var(--teal); }
+  .version { font-family: monospace; font-size: 10px; color: #445270; background: rgba(255,255,255,.05); padding: 2px 6px; border-radius: 3px; }
+  .status-row { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 5px var(--teal); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+  .stat { background: var(--bg); padding: 12px 16px; }
+  .stat-val { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 1px; }
+  .sv-red  { color: var(--red); }
+  .sv-teal { color: var(--teal); }
+  .sv-blue { color: var(--accent); }
+  .recent { padding: 12px 16px; }
+  .recent-title { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .recent-item { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .ri-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .ri-subject { font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ri-score { font-family: monospace; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .footer { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; gap: 8px; }
+  .foot-btn {
+    flex: 1; padding: 7px; border: 1px solid var(--border); background: transparent;
+    color: var(--muted); border-radius: 6px; font-size: 11px; cursor: pointer;
+    text-align: center; transition: all .15s;
+  }
+  .foot-btn:hover { background: var(--s1); color: var(--text); }
+  .foot-btn-primary { border-color: rgba(56,130,255,.3); color: #7aaeff; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .toggle-lbl { font-size: 12px; color: var(--muted); }
+  .toggle { position: relative; width: 34px; height: 19px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #1a2440; border-radius: 10px; cursor: pointer; transition: .2s; }
+  .slider::before { content:''; position: absolute; width: 13px; height: 13px; border-radius: 50%; background: #fff; left: 3px; top: 3px; transition: .2s; }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider::before { transform: translateX(15px); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">Neural<span>Guard</span></div>
+  <span class="version">v2.3.1</span>
+</div>
+
+<div class="status-row">
+  <div class="status-dot"></div>
+  <span>Active — scanning Gmail</span>
+</div>
+
+<div class="toggle-row">
+  <span class="toggle-lbl">Real-time scanning</span>
+  <label class="toggle">
+    <input type="checkbox" id="toggle-scan" checked>
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="stats-grid">
+  <div class="stat"><div class="stat-val sv-blue" id="total">0</div><div class="stat-lbl">Scanned today</div></div>
+  <div class="stat"><div class="stat-val sv-red"  id="phish">0</div><div class="stat-lbl">Phishing caught</div></div>
+  <div class="stat"><div class="stat-val sv-teal" id="safe">0</div><div class="stat-lbl">Legitimate</div></div>
+  <div class="stat"><div class="stat-val" style="color:#f59e0b" id="latency">—</div><div class="stat-lbl">Avg latency</div></div>
+</div>
+
+<div class="recent">
+  <div class="recent-title">Recent Scans</div>
+  <div id="recent-list">
+    <div style="font-size:12px;color:#445270;text-align:center;padding:8px 0">No scans yet today</div>
+  </div>
+</div>
+
+<div class="footer">
+  <button class="foot-btn foot-btn-primary" id="open-dashboard">📊 Dashboard</button>
+  <button class="foot-btn" id="open-settings">⚙ Settings</button>
+  <button class="foot-btn" id="open-feedback">⚑ Report</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

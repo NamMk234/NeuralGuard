@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "NeuralGuard — AI Phishing Detection",
+  "version": "2.3.1",
+  "description": "Real-time multimodal phishing detection powered by RoBERTa, CLIP, and URLTran AI models.",
+  "icons": {
+    "16":  "public/icons/icon16.png",
+    "48":  "public/icons/icon48.png",
+    "128": "public/icons/icon128.png"
+  },
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "identity"
+  ],
+
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://outlook.live.com/*",
+    "https://api.neuralguard.io/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*", "https://outlook.live.com/*"],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "NeuralGuard",
+    "default_icon": {
+      "16": "public/icons/icon16.png",
+      "48": "public/icons/icon48.png"
+    }
+  },
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["src/content.css", "public/icons/*"],
+      "matches": ["https://mail.google.com/*", "https://outlook.live.com/*"]
+    }
+  ]
+}

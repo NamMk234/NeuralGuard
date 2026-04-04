@@ -1,0 +1,123 @@
+# pyproject.toml
+# NeuralGuard — Python project configuration
+# Defines linting (ruff), formatting (black), testing (pytest), and package metadata
+
+[tool.poetry]
+name        = "neuralguard"
+version     = "2.3.1"
+description = "Multimodal AI Phishing Detection System"
+authors     = ["Your Name <your.email@university.ac.uk>"]
+readme      = "README.md"
+python      = "^3.11"
+
+
+# ── Black (code formatter) ────────────────────────────────────────────────────
+[tool.black]
+line-length    = 100
+target-version = ["py311"]
+include        = '\.pyi?$'
+extend-exclude = '''
+/(
+  | \.git
+  | \.venv
+  | __pycache__
+  | notebooks
+)/
+'''
+
+
+# ── Ruff (linter — replaces flake8, isort, pyupgrade) ────────────────────────
+[tool.ruff]
+target-version = "py311"
+line-length    = 100
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long (black handles this)
+    "B008",  # do not perform function calls in default arguments (FastAPI Depends)
+    "N803",  # argument name should be lowercase (some ML conventions use X, y)
+    "N806",  # variable in function should be lowercase (same)
+    "SIM117",# combine with statements (readability preference)
+]
+exclude = [
+    ".venv",
+    "notebooks/",
+    "migrations/",
+    "__pycache__",
+]
+
+[tool.ruff.isort]
+known-first-party  = ["backend"]
+combine-as-imports = true
+
+
+# ── Pytest ────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths        = ["tests"]
+asyncio_mode     = "auto"
+python_files     = ["test_*.py"]
+python_classes   = ["Test*"]
+python_functions = ["test_*"]
+addopts          = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--no-header",
+]
+markers = [
+    "slow: marks tests as slow (deselect with -m 'not slow')",
+    "gpu: requires GPU",
+    "integration: integration tests requiring running services",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:transformers",
+    "ignore::UserWarning:torch",
+    "ignore::FutureWarning:sklearn",
+]
+
+
+# ── Coverage ──────────────────────────────────────────────────────────────────
+[tool.coverage.run]
+source      = ["backend"]
+omit        = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/__pycache__/*",
+    "*/conftest.py",
+]
+branch      = true
+
+[tool.coverage.report]
+show_missing  = true
+skip_covered  = false
+fail_under    = 80
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if TYPE_CHECKING",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "@(abc\\.)?abstractmethod",
+]
+
+
+# ── MyPy (type checking) ──────────────────────────────────────────────────────
+[tool.mypy]
+python_version       = "3.11"
+strict               = false   # enable gradually
+warn_return_any      = true
+warn_unused_configs  = true
+ignore_missing_imports = true   # many ML libs lack stubs
+exclude              = [
+    "notebooks/",
+    "migrations/",
+]

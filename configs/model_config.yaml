@@ -1,0 +1,130 @@
+# configs/model_config.yaml
+# NeuralGuard — Model Training & Inference Configuration
+
+# ─────────────────────────────────────────────────────────
+# RoBERTa Text Encoder
+# ─────────────────────────────────────────────────────────
+text_encoder:
+  model_name: "microsoft/deberta-v3-base"
+  max_length: 256
+  learning_rate: 2.0e-5          # Optimal for BERT-family models
+  batch_size: 16
+  epochs: 3
+  warmup_steps: 500
+  weight_decay: 0.01
+  gradient_clipping: 1.0
+  optimizer: "AdamW"
+  label_smoothing: 0.1
+  mixup_alpha: 0.2               # Data augmentation
+  focal_loss_gamma: 2.0          # Handle class imbalance
+  focal_loss_alpha: 0.25
+  save_path: "./weights/deberta_phishing_v1"
+
+# ─────────────────────────────────────────────────────────
+# Visual Encoder (CLIP + EfficientNet)
+# ─────────────────────────────────────────────────────────
+visual_encoder:
+  clip_model: "openai/clip-vit-base-patch32"
+  cnn_model: "efficientnet_b0"
+  fusion_d_model: 512
+  fusion_n_heads: 8
+  fusion_dropout: 0.1
+  learning_rate: 1.0e-4
+  batch_size: 32
+  epochs: 10
+  image_size: 224
+  save_path: "./weights/visual_phishing_v1.pt"
+
+# ─────────────────────────────────────────────────────────
+# URLTran URL Analyzer
+# ─────────────────────────────────────────────────────────
+url_encoder:
+  vocab_size: 256                 # ASCII byte-level vocabulary
+  d_model: 256
+  n_heads: 8
+  n_layers: 6
+  dim_feedforward: 1024
+  max_url_len: 512
+  dropout: 0.1
+  learning_rate: 1.0e-4
+  batch_size: 128
+  epochs: 20
+  save_path: "./weights/urltran_v1.pt"
+
+# ─────────────────────────────────────────────────────────
+# Classic Ensemble (RF + XGBoost)
+# ─────────────────────────────────────────────────────────
+classic_ensemble:
+  random_forest:
+    n_estimators: 500
+    max_depth: null               # Unlimited — let trees grow
+    min_samples_split: 2
+    class_weight: "balanced"
+    n_jobs: -1
+    random_state: 42
+  xgboost:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    tree_method: "hist"
+    random_state: 42
+  calibration_method: "sigmoid"   # Platt scaling
+
+# ─────────────────────────────────────────────────────────
+# Ensemble Fusion Weights
+# (Optimised via Bayesian search on validation set)
+# ─────────────────────────────────────────────────────────
+ensemble_fusion:
+  weight_roberta: 0.35
+  weight_clip:    0.20
+  weight_urltran: 0.30
+  weight_dom_gnn: 0.15
+  threshold:      0.50            # >= 0.5 → PHISHING
+
+# ─────────────────────────────────────────────────────────
+# Dataset
+# ─────────────────────────────────────────────────────────
+dataset:
+  phishing_source:  "./data/raw/nazario_phishing.csv"
+  legitimate_source:"./data/raw/enron_legitimate.csv"
+  phisutank_urls:   "./data/raw/phishtank_urls.csv"
+  brand_logos_dir:  "./data/raw/brand_imagenet/"
+  phishing_n:       11500
+  legitimate_n:     11500
+  train_ratio: 0.60
+  val_ratio:   0.20
+  test_ratio:  0.20
+  random_seed: 42
+
+# ─────────────────────────────────────────────────────────
+# Inference & API
+# ─────────────────────────────────────────────────────────
+inference:
+  device: "auto"                  # "cuda" | "cpu" | "auto"
+  batch_size: 32
+  max_urls_per_email: 10
+  cache_ttl_seconds: 3600         # Redis cache TTL
+  target_latency_p95_ms: 100
+
+# ─────────────────────────────────────────────────────────
+# MLOps
+# ─────────────────────────────────────────────────────────
+mlops:
+  mlflow_tracking_uri: "http://localhost:5000"
+  experiment_name:     "neuralguard-phishing-detection"
+  drift_psi_threshold: 0.20
+  drift_ks_threshold:  0.05
+  drift_window_size:   1000
+  retrain_check_hours: 24
+
+# ─────────────────────────────────────────────────────────
+# XAI
+# ─────────────────────────────────────────────────────────
+xai:
+  lime_num_features: 20
+  lime_num_samples:  1000
+  shap_background_samples: 100
+  gradcam_layer:    "auto"        # Auto-detect last conv layer
+  top_flags_count:  5

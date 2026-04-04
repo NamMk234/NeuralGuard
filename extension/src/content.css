@@ -1,0 +1,192 @@
+/* extension/src/content.css
+   NeuralGuard Gmail overlay styles.
+   Injected into mail.google.com by content script.
+   Uses high z-index and isolated namespace (ng-*) to avoid conflicts.
+*/
+
+/* ── Risk badge (email list row) ─────────────────────────────────────────── */
+
+.ng-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Google Sans', Arial, sans-serif;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+  vertical-align: middle;
+  line-height: 1.4;
+  white-space: nowrap;
+  z-index: 9000;
+}
+
+.ng-badge:hover {
+  opacity: 0.85;
+}
+
+.ng-badge--critical,
+.ng-badge--high {
+  background: rgba(255, 61, 107, 0.15);
+  color: #c5274a;
+  border: 1px solid rgba(255, 61, 107, 0.4);
+}
+
+.ng-badge--medium {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b36d00;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.ng-badge--low {
+  background: rgba(0, 200, 150, 0.1);
+  color: #007a5e;
+  border: 1px solid rgba(0, 200, 150, 0.3);
+}
+
+/* ── Open email overlay ───────────────────────────────────────────────────── */
+
+.ng-overlay {
+  font-family: 'Google Sans', Arial, sans-serif;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  animation: ng-slide-in 0.25s ease-out;
+}
+
+@keyframes ng-slide-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ng-overlay--phishing {
+  background: rgba(255, 61, 107, 0.07);
+  border: 1px solid rgba(255, 61, 107, 0.3);
+  padding: 12px 16px;
+}
+
+.ng-overlay--safe {
+  background: rgba(0, 200, 150, 0.05);
+  border: 1px solid rgba(0, 200, 150, 0.2);
+  padding: 10px 16px;
+}
+
+.ng-overlay__title {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ng-overlay__title--phishing { color: #c5274a; }
+.ng-overlay__title--safe     { color: #007a5e; }
+
+.ng-overlay__sub {
+  font-size: 11px;
+  color: #80868b;
+  margin-bottom: 8px;
+}
+
+.ng-overlay__flags {
+  margin-top: 6px;
+}
+
+.ng-overlay__flag {
+  font-size: 12px;
+  color: #5f6368;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.ng-overlay__flag::before {
+  content: '›';
+  color: #c5274a;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.ng-why-btn {
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 61, 107, 0.35);
+  background: transparent;
+  color: #c5274a;
+  font-family: 'Google Sans', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ng-why-btn:hover {
+  background: rgba(255, 61, 107, 0.08);
+}
+
+/* ── Detail popup ─────────────────────────────────────────────────────────── */
+
+#ng-popup {
+  animation: ng-popup-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes ng-popup-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.ng-popup__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999998;
+  animation: ng-fade-in 0.15s ease;
+}
+
+@keyframes ng-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Score gauge ──────────────────────────────────────────────────────────── */
+
+.ng-gauge-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ng-gauge-fill-phish {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff3d6b, #ff9f1c);
+  transition: width 0.5s ease;
+}
+
+.ng-gauge-fill-safe {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00c896, #3882ff);
+  transition: width 0.5s ease;
+}
+
+/* ── Email row highlighting ───────────────────────────────────────────────── */
+
+tr.zA[data-ng-risk="critical"],
+tr.zA[data-ng-risk="high"] {
+  border-left: 3px solid #ff3d6b !important;
+  background-color: rgba(255, 61, 107, 0.04) !important;
+}
+
+tr.zA[data-ng-risk="medium"] {
+  border-left: 3px solid #f59e0b !important;
+  background-color: rgba(245, 158, 11, 0.03) !important;
+}

@@ -1,0 +1,96 @@
+# configs/logging_config.yaml
+# NeuralGuard — Structured Logging Configuration
+# Loaded at startup via: logging.config.dictConfig(yaml.safe_load(open(...)))
+
+version: 1
+disable_existing_loggers: false
+
+formatters:
+  standard:
+    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+  json:
+    # Structured JSON logs for production (parsed by log aggregators)
+    class: pythonjsonlogger.jsonlogger.JsonFormatter
+    format: "%(asctime)s %(name)s %(levelname)s %(message)s"
+
+  dev:
+    # Coloured console output for development
+    format: "%(asctime)s \033[36m%(name)s\033[0m \033[1m%(levelname)s\033[0m %(message)s"
+    datefmt: "%H:%M:%S"
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: dev
+    stream: ext://sys.stdout
+
+  file_info:
+    class: logging.handlers.RotatingFileHandler
+    level: INFO
+    formatter: json
+    filename: logs/neuralguard.log
+    maxBytes: 10485760   # 10 MB
+    backupCount: 5
+    encoding: utf8
+
+  file_error:
+    class: logging.handlers.RotatingFileHandler
+    level: ERROR
+    formatter: json
+    filename: logs/neuralguard_errors.log
+    maxBytes: 10485760
+    backupCount: 3
+    encoding: utf8
+
+loggers:
+  # Root NeuralGuard logger
+  neuralguard:
+    level: INFO
+    handlers: [console, file_info]
+    propagate: false
+
+  # Request logging (JSON per-request)
+  neuralguard.requests:
+    level: INFO
+    handlers: [file_info]
+    propagate: false
+
+  # ML model inference — only warnings in production
+  neuralguard.models:
+    level: WARNING
+    handlers: [console, file_info]
+    propagate: false
+
+  # MLOps / drift monitoring
+  neuralguard.mlops:
+    level: INFO
+    handlers: [console, file_info]
+    propagate: false
+
+  # Suppress noisy third-party loggers
+  uvicorn:
+    level: WARNING
+    propagate: true
+
+  uvicorn.access:
+    level: WARNING
+    propagate: false
+
+  transformers:
+    level: ERROR
+    propagate: false
+
+  httpx:
+    level: WARNING
+    propagate: false
+
+  sqlalchemy.engine:
+    level: WARNING
+    propagate: false
+
+root:
+  level: WARNING
+  handlers: [console]

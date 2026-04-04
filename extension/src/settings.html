@@ -1,0 +1,142 @@
+<!-- extension/src/settings.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>NeuralGuard Settings</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #05060f; --s1: #0c0f1e; --s2: #111828;
+  --border: rgba(56,130,255,.15); --border2: rgba(56,130,255,.3);
+  --accent: #3882ff; --teal: #00c896; --red: #ff3d6b;
+  --text: #dce8ff; --muted: #7a90b8; --muted2: #445270;
+}
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 24px; width: 480px; }
+.header { display:flex; align-items:center; gap:10px; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.logo { font-size:20px; font-weight:800; letter-spacing:-.02em; }
+.logo span { color: var(--teal); }
+.version { font-size:11px; color:var(--muted2); background:var(--s2); padding:2px 7px; border-radius:4px; font-family:monospace; }
+.section { background:var(--s1); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+.section-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.09em; margin-bottom:14px; }
+.field { margin-bottom:14px; }
+.field:last-child { margin-bottom:0; }
+label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em; }
+input[type=text], input[type=password], input[type=number], select {
+  width:100%; background:var(--s2); border:1px solid var(--border);
+  border-radius:8px; padding:9px 12px; color:var(--text); font-family:inherit; font-size:13px;
+}
+input[type=text]:focus, input[type=password]:focus { outline:none; border-color:var(--accent); }
+.toggle-row { display:flex; align-items:center; justify-content:space-between; }
+.toggle-lbl { font-size:13px; color:var(--text); }
+.toggle-sub { font-size:11px; color:var(--muted2); margin-top:2px; }
+.toggle { position:relative; width:36px; height:20px; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.slider { position:absolute; inset:0; background:var(--s2); border-radius:10px; cursor:pointer; transition:.2s; border:1px solid var(--border); }
+.slider::before { content:''; position:absolute; width:14px; height:14px; border-radius:50%; background:#888; left:2px; top:2px; transition:.2s; }
+input:checked + .slider { background:var(--accent); border-color:var(--accent); }
+input:checked + .slider::before { transform:translateX(16px); background:#fff; }
+.range-row { display:flex; align-items:center; gap:10px; }
+input[type=range] { flex:1; accent-color:var(--accent); }
+.range-val { font-family:monospace; font-size:13px; font-weight:700; color:var(--accent); min-width:36px; text-align:right; }
+.status-row { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.status-dot { width:8px; height:8px; border-radius:50%; }
+.dot-ok  { background:var(--teal); box-shadow:0 0 5px var(--teal); }
+.dot-err { background:var(--red); }
+.dot-chk { background:var(--muted2); }
+.status-text { font-size:13px; color:var(--muted); }
+.btn-row { display:flex; gap:10px; margin-top:18px; }
+.btn { flex:1; padding:11px; border-radius:10px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s; }
+.btn-primary { background:var(--accent); border:none; color:#fff; }
+.btn-primary:hover { background:#2571f0; }
+.btn-secondary { background:transparent; border:1px solid var(--border2); color:var(--text); }
+.btn-secondary:hover { background:var(--s2); }
+.saved-msg { text-align:center; font-size:12px; color:var(--teal); margin-top:10px; display:none; }
+.saved-msg.show { display:block; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">Neural<span>Guard</span></div>
+  <span class="version" id="ver">v2.3.1</span>
+</div>
+
+<!-- API Connection -->
+<div class="section">
+  <div class="section-title">API Connection</div>
+  <div class="status-row">
+    <div class="status-dot dot-chk" id="status-dot"></div>
+    <span class="status-text" id="status-text">Checking connection...</span>
+  </div>
+  <div class="field">
+    <label>Backend URL</label>
+    <input type="text" id="api-url" placeholder="http://localhost:8000"/>
+  </div>
+  <div class="field">
+    <label>VirusTotal API Key (optional)</label>
+    <input type="password" id="vt-key" placeholder="Enables URL reputation checks"/>
+  </div>
+</div>
+
+<!-- Scanning -->
+<div class="section">
+  <div class="section-title">Scanning Preferences</div>
+  <div class="field">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-lbl">Real-time Gmail scanning</div>
+        <div class="toggle-sub">Scan emails as they load in Gmail</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="scan-gmail" checked/><span class="slider"></span></label>
+    </div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-lbl">Outlook scanning</div>
+        <div class="toggle-sub">Also scan outlook.live.com and Outlook 365</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="scan-outlook" checked/><span class="slider"></span></label>
+    </div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-lbl">Show safe badges</div>
+        <div class="toggle-sub">Show ✅ badge on legitimate emails too</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="show-safe"/><span class="slider"></span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label>Detection threshold: <span id="thresh-val">50</span>%</label>
+    <div class="range-row">
+      <input type="range" id="threshold" min="20" max="90" value="50"/>
+      <span class="range-val" id="thresh-display">50%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications -->
+<div class="section">
+  <div class="section-title">Notifications</div>
+  <div class="field">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-lbl">Desktop alerts for critical phishing</div>
+        <div class="toggle-sub">Browser notification for 90%+ risk emails</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="notif-critical" checked/><span class="slider"></span></label>
+    </div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-secondary" id="btn-test">Test Connection</button>
+  <button class="btn btn-primary" id="btn-save">Save Settings</button>
+</div>
+<div class="saved-msg" id="saved-msg">✅ Settings saved successfully</div>
+
+<script src="settings.js"></script>
+</body>
+</html>
